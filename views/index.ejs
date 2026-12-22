@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Pengajuan Ujian CBT — IKES Suaka Insan</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="theme-light public-site page-form">
+  <%- include('partials/nav') %>
+  <main class="container">
+    <h1>Pengajuan Ujian CBT</h1>
+    <p class="sub">Isi data ujian, lalu unggah file soal (.docx) sesuai template.</p>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error">
+        <strong><%= error %></strong>
+        <% if (typeof validasiErrors !== 'undefined' && validasiErrors) { %>
+          <ul>
+            <% validasiErrors.forEach(function(e) { %><li><%= e %></li><% }) %>
+          </ul>
+        <% } %>
+      </div>
+    <% } %>
+
+    <form method="POST" action="/ajukan" id="form-pengajuan" enctype="multipart/form-data">
+      <label>Nama Dosen
+        <input type="text" name="nama_dosen" required value="<%= typeof form !== 'undefined' ? form.nama_dosen || '' : '' %>">
+      </label>
+      <label>Mata Kuliah / Judul Ujian
+        <input type="text" name="mata_kuliah" required value="<%= typeof form !== 'undefined' ? form.mata_kuliah || '' : '' %>">
+      </label>
+      <label>Program Studi
+        <% const prodiTerpilih = typeof form !== 'undefined' ? (form.program_studi || '') : ''; %>
+        <select name="program_studi" required>
+          <option value="" disabled <%= prodiTerpilih === '' ? 'selected' : '' %>>Pilih program studi</option>
+          <option value="Keperawatan" <%= prodiTerpilih === 'Keperawatan' ? 'selected' : '' %>>Keperawatan</option>
+          <option value="Fisioterapi" <%= prodiTerpilih === 'Fisioterapi' ? 'selected' : '' %>>Fisioterapi</option>
+          <option value="Adminkes" <%= prodiTerpilih === 'Adminkes' ? 'selected' : '' %>>Adminkes</option>
+        </select>
+      </label>
+      <label>Jenis Ujian
+        <% const jenisTerpilih = typeof form !== 'undefined' ? (form.jenis_ujian || '') : ''; %>
+        <select name="jenis_ujian" required>
+          <option value="" disabled <%= jenisTerpilih === '' ? 'selected' : '' %>>Pilih jenis ujian</option>
+          <option value="Sumatif 1" <%= jenisTerpilih === 'Sumatif 1' ? 'selected' : '' %>>Sumatif 1</option>
+          <option value="Sumatif 2" <%= jenisTerpilih === 'Sumatif 2' ? 'selected' : '' %>>Sumatif 2</option>
+          <option value="UTS" <%= jenisTerpilih === 'UTS' ? 'selected' : '' %>>UTS</option>
+          <option value="UAS" <%= jenisTerpilih === 'UAS' ? 'selected' : '' %>>UAS</option>
+        </select>
+      </label>
+      <div class="row">
+        <label>Tanggal Ujian
+          <input type="date" name="tanggal_ujian" required value="<%= typeof form !== 'undefined' ? form.tanggal_ujian || '' : '' %>">
+        </label>
+        <label>Jam Ujian
+          <input type="time" name="jam_ujian" required value="<%= typeof form !== 'undefined' ? form.jam_ujian || '' : '' %>">
+        </label>
+      </div>
+      <label>Durasi Ujian (menit)
+        <input type="number" name="durasi_menit" min="1" max="600" placeholder="misal: 120" required
+               value="<%= typeof form !== 'undefined' ? form.durasi_menit || '' : '' %>">
+      </label>
+      <label>Jumlah Mahasiswa
+        <input type="number" name="jumlah_mahasiswa" min="1" max="2000" placeholder="misal: 40" required
+               value="<%= typeof form !== 'undefined' ? form.jumlah_mahasiswa || '' : '' %>">
+      </label>
+
+      <label>File Soal (.docx sesuai template)
+        <div class="file-drop">
+          <input type="file" name="soal_docx" id="soal_docx_input" accept=".docx" required>
+          <span class="file-drop-hint">Klik untuk pilih file, atau tarik file ke sini</span>
+        </div>
+      </label>
+
+      <div id="validasi-status" class="validasi-status"></div>
+
+      <button type="submit" id="btn-submit" disabled>Kirim Pengajuan</button>
+    </form>
+  </main>
+  <script src="/js/upload-handler.js"></script>
+</body>
+</html>

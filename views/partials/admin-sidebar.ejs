@@ -1,0 +1,33 @@
+<script src="/js/table-labels.js" defer></script>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a href="/admin" class="brand sidebar-brand">
+      <span class="brand-badge">SI</span>
+      <span class="brand-text">
+        <strong>Sistem Informasi</strong>
+        Pengajuan Ujian CBT
+      </span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <a href="/admin" class="sidebar-link <%= active === 'dashboard' ? 'active' : '' %>">📋 Dashboard</a>
+      <a href="/admin/riwayat" class="sidebar-link <%= active === 'riwayat' ? 'active' : '' %>">🗂️ Riwayat Ujian</a>
+      <a href="/admin/galeri" class="sidebar-link <%= active === 'galeri' ? 'active' : '' %>">🖼️ Galeri</a>
+      <a href="/admin/laporan" class="sidebar-link <%= active === 'laporan' ? 'active' : '' %>">📊 Laporan</a>
+      <% if (role === 'admin') { %>
+        <a href="/admin/settings" class="sidebar-link <%= active === 'settings' ? 'active' : '' %>">⚙️ Pengaturan</a>
+        <a href="/admin/users" class="sidebar-link <%= active === 'users' ? 'active' : '' %>">👥 Kelola User</a>
+      <% } %>
+      <a href="/admin/profile" class="sidebar-link <%= active === 'profile' ? 'active' : '' %>">🙍 Profil Saya</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-user">👤 <%= username %> <span class="role-tag"><%= role %></span></div>
+      <form method="POST" action="/admin/logout">
+        <button type="submit" class="btn-logout btn-block">Keluar</button>
+      </form>
+      <a href="/" class="sidebar-link sidebar-link-muted">&larr; Ke Beranda</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">

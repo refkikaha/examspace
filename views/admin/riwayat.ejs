@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riwayat Ujian — SI-CBT</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="theme-light">
+  <%- include('../partials/admin-sidebar', { username, role, active: 'riwayat' }) %>
+    <h1 class="page-title">Riwayat Ujian</h1>
+    <p class="sub">Ujian yang sudah ditandai <strong>selesai</strong> oleh admin.</p>
+
+    <% if (typeof flash !== 'undefined' && flash) { %>
+      <div class="alert <%= flash.type === 'ok' ? 'alert-ok' : 'alert-warn' %>">
+        <%= flash.text %>
+        <% if (flash.link && /^https:\/\//.test(flash.link)) { %>
+          <a href="<%= flash.link %>" target="_blank" rel="noopener">Buka file di Drive</a>
+        <% } %>
+      </div>
+    <% } %>
+
+    <% if (daftar.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-icon">🗓️</div>
+        <p>Belum ada ujian yang selesai dilaksanakan.</p>
+      </div>
+    <% } else { %>
+      <div class="table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Mata Kuliah</th>
+              <th>Prodi</th>
+              <th>Jenis Ujian</th>
+              <th>Dosen</th>
+              <th>Tanggal Ujian</th>
+              <th>Jml Soal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% daftar.forEach(function(p) { %>
+              <tr>
+                <td><code><%= p.kode %></code></td>
+                <td><%= p.mata_kuliah %></td>
+                <td><%= p.program_studi || '—' %></td>
+                <td><%= p.jenis_ujian || '—' %></td>
+                <td><%= p.nama_dosen %></td>
+                <td><%= p.tanggal_ujian %> · <%= p.jam_ujian %></td>
+                <td><%= p.jumlah_soal %></td>
+                <td class="aksi-cell"><a href="/admin/pengajuan/<%= p.kode %>" class="link-detail">Detail →</a>
+                  <% if (role === 'admin') { %>
+                    <form method="POST" action="/admin/pengajuan/<%= p.kode %>/delete" style="display:inline"
+                          onsubmit="return confirm('Hapus pengajuan ini beserta SEMUA file-nya (termasuk file Word di Google Drive)? Tindakan ini tidak bisa dibatalkan.')">
+                      <input type="hidden" name="back" value="riwayat">
+                      <button type="submit" class="btn-logout btn-sm">Hapus</button>
+                    </form>
+                  <% } %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </main>
+</body>
+</html>

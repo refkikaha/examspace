@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Pengajuan Berhasil — SI-CBT</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="theme-light public-site page-form">
+  <%- include('partials/nav') %>
+  <main class="container center">
+    <h1>Pengajuan Berhasil ✓</h1>
+    <p><%= totalSoal %> soal berhasil disimpan. Tim BAPSI akan memproses pengajuan ujian Anda.</p>
+    <p class="ref-note">No. Referensi: <code><%= kode %></code> <span class="req-note">(sebut ini kalau perlu menghubungi admin)</span></p>
+    <a href="/ajukan-ujian" class="btn-primary">Ajukan Ujian Lain</a>
+  </main>
+</body>
+</html>

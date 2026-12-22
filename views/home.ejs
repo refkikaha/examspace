@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistem Informasi Pengajuan Ujian CBT — IKES Suaka Insan</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="theme-light public-site">
+  <%- include('partials/nav') %>
+
+  <section class="hero">
+    <div class="hero-blob blob-1"></div>
+    <div class="hero-blob blob-2"></div>
+    <div class="hero-blob blob-3"></div>
+
+    <svg class="ornament-plane plane-1" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M21 3L3 10.5L11 12.5L13 21L21 3Z" fill="#16a34a"/>
+      <path d="M11 12.5L21 3L13 21" stroke="#0f6b32" stroke-width="1" stroke-linejoin="round"/>
+    </svg>
+    <svg class="ornament-plane plane-2" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M21 3L3 10.5L11 12.5L13 21L21 3Z" fill="#f4924a"/>
+      <path d="M11 12.5L21 3L13 21" stroke="#c96f2c" stroke-width="1" stroke-linejoin="round"/>
+    </svg>
+    <svg class="ornament-plane plane-3" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M21 3L3 10.5L11 12.5L13 21L21 3Z" fill="#4f7de0"/>
+      <path d="M11 12.5L21 3L13 21" stroke="#2952e3" stroke-width="1" stroke-linejoin="round"/>
+    </svg>
+
+    <div class="hero-text">
+      <h1>Pengajuan Ujian CBT<br>Jadi <span class="accent-underline">Lebih Rapi</span></h1>
+      <p>Ajukan jadwal ujian, kirim soal langsung dari template Word Anda,
+         dan pantau statusnya — semua di satu tempat.</p>
+      <div class="hero-cta">
+        <a href="/ajukan-ujian" class="btn-primary">Ajukan Ujian CBT</a>
+        <% if (templateUrl) { %>
+          <a href="<%= templateUrl %>" class="btn-secondary" target="_blank" rel="noopener">📄 Download Template Soal</a>
+        <% } %>
+        <a href="http://30.30.30.170/cbt-ujian/" class="btn-secondary" target="_blank" rel="noopener">📖 Panduan Penggunaan</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="hero-card">
+        <div class="hero-card-row"><span class="dot dot-green"></span> Soal tervalidasi otomatis</div>
+        <div class="hero-card-row"><span class="dot dot-blue"></span> Tersimpan aman & tercatat</div>
+        <div class="hero-card-row"><span class="dot dot-amber"></span> Status bisa dicek kapan saja</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-bar">
+    <div class="stat">
+      <div class="stat-num"><%= totalPengajuan %></div>
+      <div class="stat-label">Ujian diajukan</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num"><%= totalSoal %></div>
+      <div class="stat-label">Soal tersimpan</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num"><%= totalSelesai %></div>
+      <div class="stat-label">Ujian selesai</div>
+    </div>
+  </section>
+
+  <% if (sedangBerlangsung.length > 0 || akanDatang.length > 0) { %>
+  <section class="jadwal-section">
+    <h2>Jadwal Ujian</h2>
+    <div class="jadwal-grid">
+      <div class="jadwal-col">
+        <h3><span class="dot dot-green"></span> Sedang Berlangsung</h3>
+        <% if (sedangBerlangsung.length === 0) { %>
+          <p class="jadwal-empty">Tidak ada ujian yang berlangsung hari ini.</p>
+        <% } else { %>
+          <% sedangBerlangsung.forEach(function(p) { %>
+            <div class="jadwal-item">
+              <div class="jadwal-mk"><%= p.mata_kuliah %> <span class="jadwal-jenis"><%= p.jenis_ujian %></span></div>
+              <div class="jadwal-meta"><%= p.nama_dosen %> · <%= p.jam_ujian %></div>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+      <div class="jadwal-col">
+        <h3><span class="dot dot-blue"></span> Akan Datang</h3>
+        <% if (akanDatang.length === 0) { %>
+          <p class="jadwal-empty">Belum ada jadwal ujian mendatang.</p>
+        <% } else { %>
+          <% akanDatang.forEach(function(p) { %>
+            <div class="jadwal-item">
+              <div class="jadwal-mk"><%= p.mata_kuliah %> <span class="jadwal-jenis"><%= p.jenis_ujian %></span></div>
+              <div class="jadwal-meta"><%= p.nama_dosen %> · <%= p.tanggal_ujian %> · <%= p.jam_ujian %></div>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <section class="features">
+    <h2>Kenapa lewat sistem ini?</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon icon-bg-blue">📋</div>
+        <h3>Ajukan dalam Hitungan Menit</h3>
+        <p>Isi mata kuliah, tanggal, dan jam ujian — lalu unggah file soal (.docx) langsung dari template Word Anda.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-bg-green">✓</div>
+        <h3>Validasi Otomatis</h3>
+        <p>Sistem mengecek format tabel soal saat itu juga, jadi Anda tahu langsung kalau ada yang perlu diperbaiki.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-bg-peach">🗂️</div>
+        <h3>Terarsip Rapi</h3>
+        <p>Setiap pengajuan dapat kode unik sebagai referensi, lengkap dengan riwayat soal dan hasil ujian.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq">
+    <h2>Pertanyaan yang Sering Ditanyakan</h2>
+    <details>
+      <summary>Format soal seperti apa yang bisa diajukan?</summary>
+      <p>Gunakan template Word yang sudah dibagikan oleh BAPSI, isi soal di dalam tabelnya, lalu unggah
+         file .docx tersebut langsung di halaman pengajuan — jangan mengubah struktur tabelnya.</p>
+    </details>
+    <details>
+      <summary>Bagaimana kalau tabel soal saya ditolak sistem?</summary>
+      <p>Sistem akan menunjukkan soal nomor berapa yang bermasalah beserta alasannya. Perbaiki di file Word
+         Anda, lalu unggah ulang file-nya.</p>
+    </details>
+    <details>
+      <summary>Bagaimana cara mengetahui status pengajuan saya?</summary>
+      <p>Simpan kode pengajuan yang muncul setelah submit (format <code>CBT-YYYYMMDD-XXXX</code>) sebagai
+         referensi, lalu hubungi admin BAPSI untuk konfirmasi status atau hasil ujian.</p>
+    </details>
+  </section>
+
+  <footer class="site-footer">
+    <p>Sistem Informasi Pengajuan Ujian CBT — BAPSI, Institut Kesehatan Suaka Insan</p>
+  </footer>
+</body>
+</html>

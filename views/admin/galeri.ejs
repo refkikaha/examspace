@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galeri — SI-CBT</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="theme-light">
+  <%- include('../partials/admin-sidebar', { username, role, active: 'galeri' }) %>
+    <h1 class="page-title">Galeri</h1>
+    <p class="sub">Pintasan ke folder arsip di Google Drive.</p>
+
+    <div class="galeri-grid">
+      <% links.forEach(function(l) { %>
+        <% if (l.locked) { %>
+          <div class="galeri-card galeri-card-locked">
+            <div class="galeri-icon">🔒</div>
+            <h3><%= l.title %></h3>
+            <p><%= l.desc %></p>
+            <span class="galeri-open">Terkunci sampai akhir semester</span>
+          </div>
+        <% } else if (l.url) { %>
+          <a href="<%= l.url %>" target="_blank" rel="noopener" class="galeri-card">
+            <div class="galeri-icon"><%= l.icon %></div>
+            <h3><%= l.title %></h3>
+            <p><%= l.desc %></p>
+            <span class="galeri-open">Buka di Google Drive &rarr;</span>
+          </a>
+        <% } else { %>
+          <div class="galeri-card galeri-card-off">
+            <div class="galeri-icon"><%= l.icon %></div>
+            <h3><%= l.title %></h3>
+            <p><%= l.desc %></p>
+            <span class="galeri-open">Belum diatur<% if (role === 'admin') { %> — <a href="/admin/settings">isi di Pengaturan</a><% } %></span>
+          </div>
+        <% } %>
+      <% }) %>
+    </div>
+  </main>
+</body>
+</html>

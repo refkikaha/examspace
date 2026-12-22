@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin — SI-CBT</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="theme-light">
+  <%- include('../partials/admin-sidebar', { username, role, active: 'dashboard' }) %>
+    <h1 class="page-title">Daftar Pengajuan Ujian</h1>
+
+    <% if (typeof flash !== 'undefined' && flash) { %>
+      <div class="alert <%= flash.type === 'ok' ? 'alert-ok' : 'alert-warn' %>">
+        <%= flash.text %>
+        <% if (flash.link && /^https:\/\//.test(flash.link)) { %>
+          <a href="<%= flash.link %>" target="_blank" rel="noopener">Buka file di Drive</a>
+        <% } %>
+      </div>
+    <% } %>
+
+    <div class="summary-cards">
+      <div class="summary-card">
+        <div class="summary-num"><%= daftar.length %></div>
+        <div class="summary-label">Total Pengajuan</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-num"><%= daftar.filter(function(p){return p.status==='diajukan'}).length %></div>
+        <div class="summary-label">Diajukan</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-num"><%= daftar.filter(function(p){return p.status==='terjadwal'}).length %></div>
+        <div class="summary-label">Terjadwal</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-num"><%= daftar.filter(function(p){return p.status==='selesai'}).length %></div>
+        <div class="summary-label">Selesai</div>
+      </div>
+    </div>
+
+    <% if (daftar.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-icon">🗂️</div>
+        <p>Belum ada pengajuan masuk.</p>
+      </div>
+    <% } else { %>
+      <div class="table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Mata Kuliah</th>
+              <th>Prodi</th>
+              <th>Jenis Ujian</th>
+              <th>Dosen</th>
+              <th>Tanggal Ujian</th>
+              <th>Jml Soal</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% daftar.forEach(function(p) { %>
+              <tr>
+                <td><code><%= p.kode %></code></td>
+                <td><%= p.mata_kuliah %></td>
+                <td><%= p.program_studi || '—' %></td>
+                <td><%= p.jenis_ujian || '—' %></td>
+                <td><%= p.nama_dosen %></td>
+                <td><%= p.tanggal_ujian %> · <%= p.jam_ujian %></td>
+                <td><%= p.jumlah_soal %></td>
+                <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
+                <td class="aksi-cell"><a href="/admin/pengajuan/<%= p.kode %>" class="link-detail">Detail →</a>
+                  <% if (role === 'admin') { %>
+                    <form method="POST" action="/admin/pengajuan/<%= p.kode %>/delete" style="display:inline"
+                          onsubmit="return confirm('Hapus pengajuan ini beserta SEMUA file-nya (termasuk file Word di Google Drive)? Tindakan ini tidak bisa dibatalkan.')">
+                      <input type="hidden" name="back" value="dashboard">
+                      <button type="submit" class="btn-logout btn-sm">Hapus</button>
+                    </form>
+                  <% } %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </main>
+</body>
+</html>

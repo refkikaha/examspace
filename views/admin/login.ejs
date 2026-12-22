@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login Admin — SI-CBT</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="theme-light login-page">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <span class="brand-badge">SI</span>
+        <span class="brand-text">
+          <strong>Sistem Informasi</strong>
+          Pengajuan Ujian CBT
+        </span>
+      </div>
+      <h1>Login Admin</h1>
+      <p class="login-sub">Masuk untuk mengelola pengajuan ujian CBT.</p>
+
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <form method="POST" action="/admin/login" class="login-form">
+        <label>Username
+          <input type="text" name="username" required autofocus autocomplete="username">
+        </label>
+        <label>Password
+          <input type="password" name="password" required autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn-primary btn-block">Masuk</button>
+      </form>
+
+      <a href="/" class="login-back">&larr; Kembali ke beranda</a>
+    </div>
+  </div>
+</body>
+</html>

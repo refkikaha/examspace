@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pengaturan — SI-CBT</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="theme-light">
+  <%- include('../partials/admin-sidebar', { username, role, active: 'settings' }) %>
+    <h1 class="page-title">Pengaturan</h1>
+    <p class="sub">Pengaturan umum yang tampil di halaman beranda publik.</p>
+
+    <% if (success) { %><div class="alert alert-ok">Pengaturan berhasil disimpan.</div><% } %>
+    <% if (error === 'url') { %><div class="alert alert-error">Link ditolak: harus diawali <code>http://</code> atau <code>https://</code>. Nilai lama tidak diubah.</div><% } %>
+
+    <div class="admin-panel admin-panel-narrow">
+      <h2>Link Download Template Soal</h2>
+      <p class="sub">Link ini muncul sebagai tombol "Download Template Soal" di beranda, supaya dosen
+         bisa unduh template Word tanpa perlu menghubungi admin dulu. Bisa link Google Drive
+         atau link publik lainnya.</p>
+      <form method="POST" action="/admin/settings">
+        <label>URL Template Soal
+          <input type="url" name="template_url" placeholder="https://..." value="<%= templateUrl || '' %>">
+        </label>
+        <button type="submit" class="btn-primary">Simpan Pengaturan</button>
+      </form>
+    </div>
+
+    <div class="admin-panel admin-panel-narrow">
+      <h2>Kunci Arsip &amp; Preview Soal</h2>
+      <p class="sub">Kalau dikunci, akun <strong>viewer</strong> tidak bisa membuka Arsip Soal di menu Galeri
+         dan tidak bisa melihat Bagian 2 — Tabel Soal di halaman detail. Akun <strong>admin</strong> tetap
+         bisa melihat semuanya kapan pun, terkunci atau tidak.</p>
+      <form method="POST" action="/admin/settings">
+        <input type="hidden" name="save_lock" value="1">
+        <label class="toggle-option" style="margin: .6rem 0 1rem;">
+          <input type="checkbox" name="soal_locked" <%= soalLocked ? 'checked' : '' %>>
+          <%= soalLocked ? '🔒 Terkunci untuk viewer' : '🔓 Terbuka untuk semua' %>
+        </label>
+        <button type="submit" class="btn-primary">Simpan Pengaturan</button>
+      </form>
+    </div>
+
+    <div class="admin-panel admin-panel-narrow">
+      <h2>Folder Google Drive untuk Arsip Soal</h2>
+      <p class="sub">File soal (.docx) asli yang diunggah dosen otomatis dikirim ke folder Google Drive
+         ini (lewat webhook Apps Script). Kosongkan kalau fitur ini belum mau dipakai.
+         <% if (!gdriveWebhookReady) { %>
+           <strong>Catatan: webhook belum diatur di <code>.env</code> (GDRIVE_WEBHOOK_URL/SECRET),
+           jadi field di bawah ini belum akan berfungsi meski diisi.</strong>
+         <% } %></p>
+      <form method="POST" action="/admin/settings">
+        <label>Folder ID Google Drive
+          <input type="text" name="gdrive_folder_id" placeholder="1a2B3c4D5e6F... (dari URL folder Drive)" value="<%= gdriveFolderId || '' %>">
+        </label>
+        <button type="submit" class="btn-primary">Simpan Pengaturan</button>
+      </form>
+    </div>
+
+    <div class="admin-panel admin-panel-narrow">
+      <h2>Link Folder Arsip (menu Galeri)</h2>
+      <p class="sub">Link folder Google Drive yang muncul sebagai pintasan di menu <strong>Galeri</strong>.
+         Arsip Soal otomatis memakai Folder ID di atas. Buka foldernya di Drive, lalu copy link dari address bar.</p>
+      <form method="POST" action="/admin/settings">
+        <label>Link Folder Arsip Nilai
+          <input type="url" name="arsip_nilai_url" placeholder="https://drive.google.com/drive/folders/..." value="<%= arsipNilaiUrl || '' %>">
+        </label>
+        <label>Link Folder Arsip Analisis Soal
+          <input type="url" name="arsip_analisis_url" placeholder="https://drive.google.com/drive/folders/..." value="<%= arsipAnalisisUrl || '' %>">
+        </label>
+        <button type="submit" class="btn-primary">Simpan Pengaturan</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

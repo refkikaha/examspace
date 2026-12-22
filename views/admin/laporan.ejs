@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laporan — SI-CBT</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="theme-light">
+  <%- include('../partials/admin-sidebar', { username, role, active: 'laporan' }) %>
+    <h1 class="page-title">Laporan Pengajuan Ujian</h1>
+    <p class="sub">Rekap pengajuan ujian CBT dengan kombinasi filter, bisa diunduh sebagai Excel.</p>
+
+    <form method="GET" action="/admin/laporan" class="filter-bar">
+      <label>Tahun
+        <select name="tahun">
+          <option value="semua" <%= filters.tahun === 'semua' ? 'selected' : '' %>>Semua Tahun</option>
+          <% tahunList.forEach(function(t) { %>
+            <option value="<%= t %>" <%= filters.tahun === t ? 'selected' : '' %>><%= t %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label>Program Studi
+        <select name="program_studi">
+          <option value="">Semua Prodi</option>
+          <% PROGRAM_STUDI.forEach(function(p) { %>
+            <option value="<%= p %>" <%= filters.program_studi === p ? 'selected' : '' %>><%= p %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label>Jenis Ujian
+        <select name="jenis_ujian">
+          <option value="">Semua Jenis</option>
+          <% JENIS_UJIAN.forEach(function(j) { %>
+            <option value="<%= j %>" <%= filters.jenis_ujian === j ? 'selected' : '' %>><%= j %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label>Status
+        <select name="status">
+          <option value="">Semua Status</option>
+          <option value="diajukan" <%= filters.status === 'diajukan' ? 'selected' : '' %>>Diajukan</option>
+          <option value="terjadwal" <%= filters.status === 'terjadwal' ? 'selected' : '' %>>Terjadwal</option>
+          <option value="selesai" <%= filters.status === 'selesai' ? 'selected' : '' %>>Selesai</option>
+        </select>
+      </label>
+      <button type="submit" class="btn-primary">Terapkan Filter</button>
+      <a href="/admin/laporan/export?<%= qs %>" class="btn-secondary">⬇ Export ke Excel</a>
+    </form>
+
+    <div class="summary-cards">
+      <div class="summary-card">
+        <div class="summary-num"><%= daftar.length %></div>
+        <div class="summary-label">Total Pengajuan</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-num"><%= daftar.filter(function(p){return p.status==='diajukan'}).length %></div>
+        <div class="summary-label">Diajukan</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-num"><%= daftar.filter(function(p){return p.status==='terjadwal'}).length %></div>
+        <div class="summary-label">Terjadwal</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-num"><%= daftar.filter(function(p){return p.status==='selesai'}).length %></div>
+        <div class="summary-label">Selesai</div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Rekap Program Studi &times; Jenis Ujian</h2>
+    <div class="table-card">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Program Studi</th>
+            <% JENIS_UJIAN.forEach(function(j) { %><th><%= j %></th><% }) %>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% PROGRAM_STUDI.forEach(function(p) { %>
+            <% var totalBaris = 0; %>
+            <tr>
+              <td><strong><%= p %></strong></td>
+              <% JENIS_UJIAN.forEach(function(j) { totalBaris += matrix[p][j]; %>
+                <td><%= matrix[p][j] %></td>
+              <% }) %>
+              <td><strong><%= totalBaris %></strong></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title">Detail Pengajuan</h2>
+    <% if (daftar.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-icon">📊</div>
+        <p>Tidak ada data yang cocok dengan filter ini.</p>
+      </div>
+    <% } else { %>
+      <div class="table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Prodi</th>
+              <th>Jenis Ujian</th>
+              <th>Mata Kuliah</th>
+              <th>Dosen</th>
+              <th>Tanggal Ujian</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% daftar.forEach(function(p) { %>
+              <tr>
+                <td><code><%= p.kode %></code></td>
+                <td><%= p.program_studi || '—' %></td>
+                <td><%= p.jenis_ujian || '—' %></td>
+                <td><%= p.mata_kuliah %></td>
+                <td><%= p.nama_dosen %></td>
+                <td><%= p.tanggal_ujian %> · <%= p.jam_ujian %></td>
+                <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
+                <td class="aksi-cell">
+                  <a href="/admin/pengajuan/<%= p.kode %>" class="link-detail">Detail →</a>
+                  <% if (role === 'admin') { %>
+                    <form method="POST" action="/admin/pengajuan/<%= p.kode %>/delete" style="display:inline"
+                          onsubmit="return confirm('Hapus pengajuan ini beserta SEMUA file-nya (termasuk file Word di Google Drive)? Tindakan ini tidak bisa dibatalkan.')">
+                      <input type="hidden" name="back" value="laporan?<%= qs %>">
+                      <button type="submit" class="btn-logout btn-sm">Hapus</button>
+                    </form>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </main>
+</body>
+</html>

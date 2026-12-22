@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detail Pengajuan <%= item.kode %> — SI-CBT</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="theme-light">
+  <%- include('../partials/admin-sidebar', { username, role, active: 'dashboard' }) %>
+    <a href="/admin" class="back-link">&larr; Kembali ke daftar</a>
+    <h1 class="page-title"><%= item.mata_kuliah %></h1>
+    <p class="sub">Kode: <code><%= item.kode %></code> · <%= item.jenis_ujian || '—' %> · Dosen: <%= item.nama_dosen %> ·
+       <%= item.tanggal_ujian %> · <%= item.jam_ujian %><% if (item.durasi_menit) { %> (<%= item.durasi_menit %> menit)<% } %> ·
+       <%= item.jumlah_soal %> soal<% if (item.jumlah_mahasiswa) { %> · <%= item.jumlah_mahasiswa %> mahasiswa<% } %></p>
+
+    <% if (info === 'status_updated') { %><div class="alert alert-ok">Status berhasil diperbarui.</div><% } %>
+
+    <div class="admin-grid admin-grid-3">
+      <div class="admin-panel">
+        <h2>Status</h2>
+        <% if (role === 'admin') { %>
+          <form method="POST" action="/admin/pengajuan/<%= item.kode %>/status">
+            <label>Status
+              <select name="status">
+                <option value="diajukan" <%= item.status === 'diajukan' ? 'selected' : '' %>>Diajukan</option>
+                <option value="terjadwal" <%= item.status === 'terjadwal' ? 'selected' : '' %>>Terjadwal</option>
+                <option value="selesai" <%= item.status === 'selesai' ? 'selected' : '' %>>Selesai</option>
+              </select>
+            </label>
+            <label>Program Studi
+              <% if (!item.program_studi) { %><span class="req-note">(kosong — pengajuan lama sebelum field ini ada)</span><% } %>
+              <select name="program_studi">
+                <% PROGRAM_STUDI.forEach(function(p) { %>
+                  <option value="<%= p %>" <%= item.program_studi === p ? 'selected' : '' %>><%= p %></option>
+                <% }) %>
+              </select>
+            </label>
+            <label>Jenis Ujian
+              <% if (!item.jenis_ujian) { %><span class="req-note">(kosong — pengajuan lama sebelum field ini ada)</span><% } %>
+              <select name="jenis_ujian">
+                <% JENIS_UJIAN.forEach(function(j) { %>
+                  <option value="<%= j %>" <%= item.jenis_ujian === j ? 'selected' : '' %>><%= j %></option>
+                <% }) %>
+              </select>
+            </label>
+            <label>Durasi Ujian (menit)
+              <% if (!item.durasi_menit) { %><span class="req-note">(kosong — pengajuan lama sebelum field ini ada)</span><% } %>
+              <input type="number" name="durasi_menit" min="1" max="600" value="<%= item.durasi_menit || '' %>">
+            </label>
+            <label>Jumlah Mahasiswa
+              <% if (!item.jumlah_mahasiswa) { %><span class="req-note">(kosong — pengajuan lama sebelum field ini ada)</span><% } %>
+              <input type="number" name="jumlah_mahasiswa" min="1" max="2000" value="<%= item.jumlah_mahasiswa || '' %>">
+            </label>
+            <label>Catatan Admin
+              <textarea name="catatan_admin" rows="3"><%= item.catatan_admin || '' %></textarea>
+            </label>
+            <button type="submit" class="btn-primary">Simpan Perubahan</button>
+          </form>
+        <% } else { %>
+          <p><span class="badge badge-<%= item.status %>"><%= item.status %></span></p>
+          <% if (item.catatan_admin) { %><p class="sub"><%= item.catatan_admin %></p><% } %>
+        <% } %>
+      </div>
+
+      <% [
+        { title: 'Hasil Nilai', desc: 'Arsip hasil nilai ujian ada di folder Google Drive.', url: arsipNilaiUrl },
+        { title: 'Hasil Analisis Soal', desc: 'Arsip hasil analisis soal ada di folder Google Drive.', url: arsipAnalisisUrl }
+      ].forEach(function(c) { %>
+        <div class="admin-panel">
+          <div class="panel-head">
+            <h2><%= c.title %></h2>
+            <% if (c.url) { %><a href="<%= c.url %>" target="_blank" rel="noopener" class="link-buka">Buka &nearr;</a><% } %>
+          </div>
+          <% if (c.url) { %>
+            <p class="nilai-status"><%= c.desc %></p>
+          <% } else { %>
+            <p class="nilai-status">Link folder belum diatur<% if (role === 'admin') { %> — <a href="/admin/settings" class="link-detail">isi di Pengaturan</a><% } %>.</p>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+
+    <h2 class="section-title">Bagian 1 — Deskripsi Soal</h2>
+    <div class="soal-preview deskripsi-preview" id="deskripsi-preview">
+      <% if (deskripsiHtml && deskripsiHtml.replace(/<[^>]+>/g, '').trim() !== '') { %>
+        <%- deskripsiHtml %>
+      <% } else { %>
+        <p class="jadwal-empty">Tidak ada deskripsi di atas tabel pada file ini.</p>
+      <% } %>
+    </div>
+
+    <div class="preview-header">
+      <h2 class="section-title">Bagian 2 — Tabel Soal<% if (!soalLocked) { %> <span class="count-chip"><%= jumlahTerisi %> soal terisi</span><% } %></h2>
+      <% if (!soalLocked) { %>
+        <button type="button" id="btn-copy-soal" class="btn-secondary">📋 Copy Tabel Soal</button>
+      <% } %>
+    </div>
+    <% if (soalLocked) { %>
+      <div class="soal-preview locked-box">
+        <div class="locked-icon">🔒</div>
+        <p>Terkunci sampai akhir semester.</p>
+        <% if (role === 'admin') { %><a href="/admin/settings" class="link-detail">Buka kuncinya di Pengaturan</a><% } %>
+      </div>
+    <% } else { %>
+      <div class="soal-preview" id="soal-preview-content"><%- tabelHtml %></div>
+      <div class="visually-hidden-for-copy" id="soal-copy-source"><%- tabelHtmlForCopy %></div>
+    <% } %>
+  </main>
+  <% if (!soalLocked) { %><script src="/js/copy-soal.js"></script><% } %>
+</body>
+</html>

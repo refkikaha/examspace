@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profil Saya — SI-CBT</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="theme-light">
+  <%- include('../partials/admin-sidebar', { username, role, active: 'profile' }) %>
+    <h1 class="page-title">Profil Saya</h1>
+    <p class="sub">Role: <span class="badge badge-terjadwal"><%= role %></span></p>
+
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <% if (success) { %><div class="alert alert-ok">Profil berhasil diperbarui.</div><% } %>
+
+    <div class="admin-panel admin-panel-narrow">
+      <form method="POST" action="/admin/profile">
+        <label>Username
+          <input type="text" name="username" value="<%= username %>" required>
+        </label>
+        <label>Password Saat Ini <span class="req-note">(wajib diisi untuk konfirmasi)</span>
+          <input type="password" name="current_password" required>
+        </label>
+        <label>Password Baru <span class="req-note">(kosongkan kalau tidak ingin ganti)</span>
+          <input type="password" name="new_password">
+        </label>
+        <button type="submit" class="btn-primary">Simpan Perubahan</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kelola User — SI-CBT</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="theme-light">
+  <%- include('../partials/admin-sidebar', { username, role, active: 'users' }) %>
+    <h1 class="page-title">Kelola User</h1>
+    <p class="sub">Akun <strong>admin</strong> bisa mengubah status &amp; upload nilai. Akun <strong>viewer</strong> cuma bisa lihat dan download.</p>
+
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+    <div class="admin-grid">
+      <div class="admin-panel">
+        <h2>Tambah User Baru</h2>
+        <form method="POST" action="/admin/users">
+          <label>Username
+            <input type="text" name="username" required>
+          </label>
+          <label>Password
+            <input type="password" name="password" required>
+          </label>
+          <label>Role
+            <select name="role">
+              <option value="viewer">Viewer (lihat & download saja)</option>
+              <option value="admin">Admin (akses penuh)</option>
+            </select>
+          </label>
+          <button type="submit" class="btn-primary">Tambah User</button>
+        </form>
+      </div>
+
+      <div class="admin-panel">
+        <h2>Daftar User</h2>
+        <table class="admin-table admin-table-compact">
+          <thead><tr><th>Username</th><th>Role</th><th></th></tr></thead>
+          <tbody>
+            <% daftarUser.forEach(function(u) { %>
+              <tr>
+                <td><%= u.username %></td>
+                <td><span class="badge badge-<%= u.role === 'admin' ? 'terjadwal' : 'selesai' %>"><%= u.role %></span></td>
+                <td class="aksi-cell">
+                  <details class="edit-user-details">
+                    <summary class="link-detail">Edit</summary>
+                    <form method="POST" action="/admin/users/<%= u.id %>/edit" class="edit-user-form">
+                      <label>Username
+                        <input type="text" name="username" value="<%= u.username %>" required>
+                      </label>
+                      <label>Password Baru <span class="req-note">(kosongkan kalau tidak ganti)</span>
+                        <input type="password" name="password" placeholder="••••••••">
+                      </label>
+                      <button type="submit" class="btn-primary btn-sm">Simpan</button>
+                    </form>
+                  </details>
+                  <form method="POST" action="/admin/users/<%= u.id %>/delete" onsubmit="return confirm('Hapus user ini?')" style="display:inline">
+                    <button type="submit" class="btn-logout btn-sm">Hapus</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
